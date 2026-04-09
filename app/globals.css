@@ -1,0 +1,140 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --foreground-rgb: 15, 23, 42;
+  --background-start-rgb: 248, 250, 252;
+  --background-end-rgb: 241, 245, 249;
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background: linear-gradient(
+    to bottom,
+    rgb(var(--background-start-rgb)),
+    rgb(var(--background-end-rgb))
+  );
+  min-height: 100vh;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Stage indicator animations */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(0.95);
+    opacity: 1;
+  }
+}
+
+.stage-active {
+  animation: pulse-ring 2s ease-in-out infinite;
+}
+
+/* Card hover effects */
+.card-interactive {
+  transition: all 0.2s ease;
+}
+
+.card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+
+/* Verdict badges */
+.verdict-ready {
+  @apply bg-green-100 text-green-800 border-green-200;
+}
+
+.verdict-caution {
+  @apply bg-yellow-100 text-yellow-800 border-yellow-200;
+}
+
+.verdict-revise {
+  @apply bg-red-100 text-red-800 border-red-200;
+}
+
+/* Risk severity colors */
+.risk-low {
+  @apply bg-green-50 border-green-200 text-green-700;
+}
+
+.risk-medium {
+  @apply bg-yellow-50 border-yellow-200 text-yellow-700;
+}
+
+.risk-high {
+  @apply bg-orange-50 border-orange-200 text-orange-700;
+}
+
+.risk-critical {
+  @apply bg-red-50 border-red-200 text-red-700;
+}
+
+/* Loading spinner */
+.spinner {
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid #0ea5e9;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Confidence meter */
+.confidence-meter {
+  height: 8px;
+  border-radius: 4px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.confidence-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+.confidence-low {
+  background: linear-gradient(90deg, #ef4444, #f97316);
+}
+
+.confidence-medium {
+  background: linear-gradient(90deg, #f97316, #eab308);
+}
+
+.confidence-high {
+  background: linear-gradient(90deg, #22c55e, #16a34a);
+}
