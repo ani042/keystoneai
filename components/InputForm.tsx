@@ -281,7 +281,7 @@ export default function InputForm({ onSubmit, isLoading, initialValues }: InputF
       <button
         type="submit"
         disabled={isLoading || !goal.trim() || !targetAudience.trim()}
-        className="w-full py-3 px-6 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+        className="w-full py-3 px-6 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
       >
         {isLoading ? (
           <>
