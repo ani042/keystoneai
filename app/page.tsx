@@ -193,7 +193,7 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100">
+    <main className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 overflow-x-hidden">
       {/* Header */}
       <header className="bg-white border-b border-slate-200 shadow-sm">
         <div className="max-w-5xl mx-auto px-4 py-4">
@@ -242,8 +242,8 @@ export default function Home() {
       )}
 
       {/* Main Content */}
-      <div className="max-w-3xl mx-auto px-4 pb-12">
-        <div className="bg-white rounded-xl shadow-lg border border-slate-200 p-6 md:p-8">
+      <div className="max-w-3xl mx-auto px-4 pb-12 workflow-container">
+        <div className="bg-white rounded-xl shadow-lg border border-slate-200 p-6 md:p-8 overflow-hidden dynamic-content-container">
           {/* INPUT Stage */}
           {currentStage === 'INPUT' && (
             <InputForm
