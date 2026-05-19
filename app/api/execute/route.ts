@@ -9,46 +9,49 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { executePlan } from '@/lib/ai/execute';
 import { ExecuteRequest } from '@/lib/types';
+import { ExecuteRequestSchema } from '@/lib/validation/schemas';
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    
-    // Validate request structure
-    if (!body.plan) {
-      return NextResponse.json(
-        { success: false, error: 'Missing plan in request body' },
-        { status: 400 }
-      );
-    }
 
-    if (!body.approval) {
+    // Validate request using Zod schema
+    const validation = ExecuteRequestSchema.safeParse(body);
+
+    if (!validation.success) {
+      const firstError = validation.error.issues[0];
+      const fieldPath = firstError.path.join('.');
+
+      // Special handling for missing approval (security-critical)
+      if (fieldPath === 'approval' && firstError.code === 'invalid_type') {
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'Missing approval in request body. Execution requires explicit approval.',
+            blockedReason: 'No approval provided'
+          },
+          { status: 403 }
+        );
+      }
+
       return NextResponse.json(
-        { 
-          success: false, 
-          error: 'Missing approval in request body. Execution requires explicit approval.',
-          blockedReason: 'No approval provided' 
+        {
+          success: false,
+          error: `Validation error in ${fieldPath}: ${firstError.message}`
         },
-        { status: 403 }
-      );
-    }
-
-    if (!body.outputType) {
-      return NextResponse.json(
-        { success: false, error: 'Missing outputType in request body' },
         { status: 400 }
       );
     }
 
-    const { plan, approval, outputType, customInstructions } = body as ExecuteRequest;
+    const { plan, approval, outputType, customInstructions } = validation.data;
 
-    // Validate approval
+    // Additional approval validation (business logic)
     if (approval.decision === 'rejected') {
       return NextResponse.json(
-        { 
-          success: false, 
+        {
+          success: false,
           error: 'Cannot execute a rejected plan',
-          blockedReason: 'Plan was rejected' 
+          blockedReason: 'Plan was rejected'
         },
         { status: 403 }
       );
@@ -56,10 +59,10 @@ export async function POST(request: NextRequest) {
 
     if (approval.planId !== plan.id) {
       return NextResponse.json(
-        { 
-          success: false, 
+        {
+          success: false,
           error: 'Approval does not match the provided plan',
-          blockedReason: 'Plan/approval mismatch' 
+          blockedReason: 'Plan/approval mismatch'
         },
         { status: 403 }
       );
