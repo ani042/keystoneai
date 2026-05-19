@@ -16,6 +16,7 @@ body {
     rgb(var(--background-end-rgb))
   );
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 /* Custom scrollbar */
@@ -41,26 +42,28 @@ body {
 /* Stage indicator animations */
 @keyframes pulse-ring {
   0% {
-    transform: scale(0.95);
+    transform: scale(1);
     opacity: 1;
   }
   50% {
-    transform: scale(1.05);
-    opacity: 0.8;
+    transform: scale(1.02);
+    opacity: 0.9;
   }
   100% {
-    transform: scale(0.95);
+    transform: scale(1);
     opacity: 1;
   }
 }
 
 .stage-active {
   animation: pulse-ring 2s ease-in-out infinite;
+  contain: layout style;
 }
 
 /* Card hover effects */
 .card-interactive {
   transition: all 0.2s ease;
+  margin-top: 2px;
 }
 
 .card-interactive:hover {
@@ -106,6 +109,7 @@ body {
   width: 24px;
   height: 24px;
   animation: spin 1s linear infinite;
+  contain: layout style;
 }
 
 @keyframes spin {
@@ -137,4 +141,21 @@ body {
 
 .confidence-high {
   background: linear-gradient(90deg, #22c55e, #16a34a);
+}
+
+/* Layout stability during high activity */
+.stage-transition {
+  contain: layout style;
+}
+
+/* Prevent overflow from dynamic content */
+.dynamic-content-container {
+  contain: layout;
+  overflow: hidden;
+}
+
+/* Prevent layout shifts from state changes */
+.workflow-container {
+  contain: layout style;
+  overflow-x: hidden;
 }

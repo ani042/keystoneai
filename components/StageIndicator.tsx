@@ -39,7 +39,7 @@ export default function StageIndicator({ stages, currentStage }: StageIndicatorP
   const displayStages = stages.filter(s => s !== 'CLARIFY' || currentStage === 'CLARIFY');
 
   return (
-    <div className="w-full py-6">
+    <div className="w-full py-6 stage-transition">
       <div className="flex items-center justify-between max-w-4xl mx-auto px-4">
         {displayStages.map((stage, index) => {
           const stageIndex = stages.indexOf(stage);
