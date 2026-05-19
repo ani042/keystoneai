@@ -9,43 +9,28 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { pressureTestPlan } from '@/lib/ai/pressureTest';
 import { PressureTestRequest } from '@/lib/types';
+import { PressureTestRequestSchema } from '@/lib/validation/schemas';
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    
-    // Validate request structure
-    if (!body.plan) {
+
+    // Validate request using Zod schema
+    const validation = PressureTestRequestSchema.safeParse(body);
+
+    if (!validation.success) {
+      const firstError = validation.error.issues[0];
+      const fieldPath = firstError.path.join('.');
       return NextResponse.json(
-        { success: false, error: 'Missing plan in request body' },
+        {
+          success: false,
+          error: `Validation error in ${fieldPath}: ${firstError.message}`
+        },
         { status: 400 }
       );
     }
 
-    if (!body.originalInput) {
-      return NextResponse.json(
-        { success: false, error: 'Missing originalInput in request body' },
-        { status: 400 }
-      );
-    }
-
-    const { plan, originalInput } = body as PressureTestRequest;
-
-    // Validate plan has required fields
-    if (!plan.id || !plan.objective || !plan.strategy) {
-      return NextResponse.json(
-        { success: false, error: 'Plan is missing required fields (id, objective, strategy)' },
-        { status: 400 }
-      );
-    }
-
-    // Validate original input
-    if (!originalInput.goal || !originalInput.targetAudience) {
-      return NextResponse.json(
-        { success: false, error: 'Original input is missing required fields (goal, targetAudience)' },
-        { status: 400 }
-      );
-    }
+    const { plan, originalInput } = validation.data;
 
     // Pressure test the plan
     const result = await pressureTestPlan({ plan, originalInput });
