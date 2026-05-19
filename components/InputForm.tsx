@@ -8,6 +8,7 @@
 
 import { useState } from 'react';
 import { UserInput } from '@/lib/types';
+import { validateUserInput } from '@/lib/validation/schemas';
 
 interface InputFormProps {
   onSubmit: (input: UserInput) => void;
@@ -29,23 +30,91 @@ export default function InputForm({ onSubmit, isLoading, initialValues }: InputF
   const [constraints, setConstraints] = useState<string[]>(initialValues?.constraints || []);
   const [newConstraint, setNewConstraint] = useState('');
   const [additionalContext, setAdditionalContext] = useState(initialValues?.additionalContext || '');
-  
+
+  // Validation state
+  const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
+
   // URL import state
   const [url, setUrl] = useState('');
   const [isFetchingUrl, setIsFetchingUrl] = useState(false);
   const [urlError, setUrlError] = useState<string | null>(null);
   const [urlSuccess, setUrlSuccess] = useState(false);
 
+  // Enhanced validation function
+  const validateInput = (inputData: Partial<UserInput>) => {
+    const errors: Record<string, string> = {};
+
+    // Use Zod validation first
+    const validation = validateUserInput(inputData);
+    if (!validation.success) {
+      validation.error.errors.forEach((error) => {
+        const field = error.path[0] as string;
+        errors[field] = error.message;
+      });
+    }
+
+    // Additional meaningful content checks
+    if (inputData.goal) {
+      const goalWords = inputData.goal.trim().split(/\s+/).filter(word => word.length > 0);
+      const hasOnlyRandomChars = /^[a-zA-Z]*$/.test(inputData.goal.replace(/\s/g, '')) &&
+        goalWords.length <= 2 &&
+        goalWords.every(word => word.length < 8 && !/^(the|and|for|with|from|that|this|have|will|can|should|would|could|need|want|get|make|take|give|help|find|work|use|build|create|develop|improve|increase|grow|launch|start|become|achieve)$/i.test(word));
+
+      if (hasOnlyRandomChars) {
+        errors.goal = 'Please provide a meaningful goal description with clear objectives and context.';
+      }
+    }
+
+    if (inputData.targetAudience) {
+      const audienceWords = inputData.targetAudience.trim().split(/\s+/).filter(word => word.length > 0);
+      const hasOnlyRandomChars = /^[a-zA-Z]*$/.test(inputData.targetAudience.replace(/\s/g, '')) &&
+        audienceWords.length <= 2 &&
+        audienceWords.every(word => word.length < 8 && !/^(people|users|customers|clients|audience|market|group|demographic|age|young|old|business|companies|professionals|students|developers|managers|owners|buyers|sellers|men|women|adults|teens)$/i.test(word));
+
+      if (hasOnlyRandomChars) {
+        errors.targetAudience = 'Please provide a meaningful description of your target audience with specific demographics or characteristics.';
+      }
+    }
+
+    return errors;
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!goal.trim() || !targetAudience.trim()) return;
-    
-    onSubmit({
+    setHasAttemptedSubmit(true);
+
+    const inputData = {
       goal: goal.trim(),
       targetAudience: targetAudience.trim(),
       constraints: constraints.filter((c: string) => c.trim()),
       additionalContext: additionalContext.trim() || undefined,
-    });
+    };
+
+    const errors = validateInput(inputData);
+    setValidationErrors(errors);
+
+    // Only submit if there are no validation errors
+    if (Object.keys(errors).length === 0) {
+      onSubmit(inputData);
+    }
+  };
+
+  // Handle field changes with validation
+  const handleGoalChange = (value: string) => {
+    setGoal(value);
+    if (hasAttemptedSubmit) {
+      const errors = validateInput({ goal: value.trim(), targetAudience: targetAudience.trim() });
+      setValidationErrors(prev => ({ ...prev, goal: errors.goal || '' }));
+    }
+  };
+
+  const handleTargetAudienceChange = (value: string) => {
+    setTargetAudience(value);
+    if (hasAttemptedSubmit) {
+      const errors = validateInput({ goal: goal.trim(), targetAudience: value.trim() });
+      setValidationErrors(prev => ({ ...prev, targetAudience: errors.targetAudience || '' }));
+    }
   };
 
   const handleFetchUrl = async () => {
@@ -181,12 +250,22 @@ export default function InputForm({ onSubmit, isLoading, initialValues }: InputF
         <textarea
           id="goal"
           value={goal}
-          onChange={(e) => setGoal(e.target.value)}
+          onChange={(e) => handleGoalChange(e.target.value)}
           placeholder="Example: Launch a landing page that converts 5% of visitors into email subscribers within 30 days"
-          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none h-24"
+          className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:border-transparent resize-none h-24 ${
+            validationErrors.goal
+              ? 'border-red-300 focus:ring-red-500 bg-red-50'
+              : 'border-gray-300 focus:ring-blue-500'
+          }`}
           required
           disabled={isLoading}
         />
+        {validationErrors.goal && (
+          <p className="text-sm text-red-600 mt-1 flex items-start gap-1">
+            <span>⚠️</span>
+            <span>{validationErrors.goal}</span>
+          </p>
+        )}
       </div>
 
       {/* Target Audience */}
@@ -200,12 +279,22 @@ export default function InputForm({ onSubmit, isLoading, initialValues }: InputF
         <textarea
           id="audience"
           value={targetAudience}
-          onChange={(e) => setTargetAudience(e.target.value)}
+          onChange={(e) => handleTargetAudienceChange(e.target.value)}
           placeholder="Example: First-time founders aged 25-40 who are building B2B SaaS products and struggling with go-to-market strategy"
-          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none h-24"
+          className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:border-transparent resize-none h-24 ${
+            validationErrors.targetAudience
+              ? 'border-red-300 focus:ring-red-500 bg-red-50'
+              : 'border-gray-300 focus:ring-blue-500'
+          }`}
           required
           disabled={isLoading}
         />
+        {validationErrors.targetAudience && (
+          <p className="text-sm text-red-600 mt-1 flex items-start gap-1">
+            <span>⚠️</span>
+            <span>{validationErrors.targetAudience}</span>
+          </p>
+        )}
       </div>
 
       {/* Constraints */}
@@ -280,7 +369,7 @@ export default function InputForm({ onSubmit, isLoading, initialValues }: InputF
       {/* Submit */}
       <button
         type="submit"
-        disabled={isLoading || !goal.trim() || !targetAudience.trim()}
+        disabled={isLoading || !goal.trim() || !targetAudience.trim() || (hasAttemptedSubmit && Object.keys(validationErrors).some(key => validationErrors[key]))}
         className="w-full py-3 px-6 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
       >
         {isLoading ? (
