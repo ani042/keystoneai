@@ -6,6 +6,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { v4 as uuidv4 } from 'uuid';
 import StageIndicator from '@/components/StageIndicator';
 import InputForm from '@/components/InputForm';
@@ -207,14 +208,22 @@ export default function Home() {
                 <p className="text-sm text-gray-500">Plan → Pressure Test → Execute</p>
               </div>
             </div>
-            {currentStage !== 'INPUT' && (
-              <button
-                onClick={handleReset}
+            <div className="flex items-center gap-3">
+              <Link
+                href="/dashboard"
                 className="px-4 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
               >
-                Start Over
-              </button>
-            )}
+                Report Issue
+              </Link>
+              {currentStage !== 'INPUT' && (
+                <button
+                  onClick={handleReset}
+                  className="px-4 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
+                >
+                  Start Over
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </header>
