@@ -63,6 +63,10 @@ npm run dev
 5. **APPROVAL** - Human approval gate
 6. **EXECUTE** - Output generation (only after approval)
 
+## Contributors
+
+- **Annie Ding** - Contributor
+
 ## License
 
 MIT
